@@ -1,0 +1,9 @@
+{
+  "plugins": [
+    {
+      "id": "pan-links",
+      "name": "我的网盘分享",
+      "path": "pan-links.js"
+    }
+  ]
+}

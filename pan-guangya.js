@@ -2,7 +2,7 @@
  * @id pan-guangya
  * @name 光鸭云盘
  * @type pan
- * @version 1.1.0
+ * @version 1.1.1
  * @csp PanGuangya
  * @shareHosts www.guangyapan.com,app.guangyapan.com,guangyapan.com
  * @description 支持光鸭云盘零配置设备码扫码登录与访问令牌登录，浏览、搜索并播放个人视频。
@@ -369,11 +369,12 @@ globalThis.plugin = {
       })),
     }
   },
-  async resolve(id) {
+  async resolve(id, req = {}) {
     const access = authorized()
+    const target = (req && (req.episodeId || req.episode_id)) || id
     let row
     try {
-      row = JSON.parse(decodeURIComponent(id))
+      row = JSON.parse(decodeURIComponent(target))
     } catch (_) {
       throw new Error('not_found: 无效的光鸭云盘条目')
     }
@@ -382,6 +383,6 @@ globalThis.plugin = {
     const { payload: data } = await postJson(apiRoot + 'get_res_download_url', { fileId }, access)
     const url = typeof data.signedURL === 'string' ? data.signedURL.trim() : ''
     if (!/^https:\/\//i.test(url)) throw new Error('unsupported: 光鸭云盘未返回有效下载地址')
-    return [{ url, label: '光鸭云盘 · 原画', headers: { 'User-Agent': UA } }]
+    return [{ url, kind: /\.m3u8(?:\?|$)/i.test(url) ? 'hls' : 'mp4', label: '光鸭云盘 · 原画', headers: { 'User-Agent': UA }, notWebReady: true }]
   },
 }

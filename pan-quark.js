@@ -2,7 +2,7 @@
  * @id pan-quark
  * @name 夸克网盘
  * @type pan
- * @version 1.1.0
+ * @version 1.1.1
  * @csp PanQuark
  * @shareHosts pan.quark.cn
  * @description 支持夸克 App 扫码登录与 Cookie 登录，浏览、搜索并播放个人网盘与分享视频。
@@ -389,8 +389,10 @@ async function resolvePersonalFid(fid) {
         rank: isRaw ? 0 : qualityRank(res),
         stream: {
           url: u,
+          kind: /\.m3u8(?:\?|$)/i.test(u) ? 'hls' : 'mp4',
           label: '夸克 · ' + qualityLabel(res, isRaw),
           headers: { Cookie: cookie, Referer: shareHost + '/', 'User-Agent': UA_CLIENT },
+          notWebReady: true,
         },
       })
     }
@@ -407,8 +409,10 @@ async function resolvePersonalFid(fid) {
         seen.add(u)
         streams.push({
           url: u,
+          kind: /\.m3u8(?:\?|$)/i.test(u) ? 'hls' : 'mp4',
           label: '夸克 · 原画直链',
           headers: { Cookie: cookie, Referer: shareHost + '/', 'User-Agent': UA_CLIENT },
+          notWebReady: true,
         })
       }
     }
@@ -534,12 +538,22 @@ async function expandShare(url) {
   }
 }
 
-async function resolveShare(_url, episodeId) {
-  return resolve(episodeId)
+async function resolveShare(url, reqOrId) {
+  const epId = typeof reqOrId === 'string'
+    ? reqOrId
+    : (reqOrId && typeof reqOrId === 'object' ? (reqOrId.episodeId || reqOrId.episode_id || reqOrId.id || '') : '')
+  if (epId) return resolve(epId)
+  const exp = await expandShare(url)
+  if (!exp || !exp.episodes || !exp.episodes.length) {
+    throw new Error('not_found: 分享中没有可播放的视频')
+  }
+  return resolve(exp.episodes[0].id)
 }
 
-async function resolve(id) {
-  if (typeof id !== 'string' || !id.trim()) throw new Error('not_found: 缺少播放条目 ID')
+async function resolve(id, req = {}) {
+  const target = (req && (req.episodeId || req.episode_id)) || id
+  if (typeof target !== 'string' || !target.trim()) throw new Error('not_found: 缺少播放条目 ID')
+  id = target
   if (id.startsWith('file:')) {
     return resolvePersonalFid(id.slice(5).split(':')[0])
   }

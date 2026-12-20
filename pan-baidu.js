@@ -2,7 +2,7 @@
  * @id pan-baidu
  * @name 百度网盘
  * @type pan
- * @version 1.1.0
+ * @version 1.1.1
  * @csp PanBaidu
  * @description 支持百度网盘 App 扫码登录、Cookie 登录与开放平台 OAuth 令牌，浏览、搜索并播放个人视频。
  */
@@ -387,7 +387,7 @@ async function resolveFile(fsId, filePath, auth) {
       const playHeaders = auth.mode === 'cookie'
         ? { 'User-Agent': UA_PAN, Cookie: auth.value, Referer: 'https://pan.baidu.com/disk/main' }
         : { 'User-Agent': UA_PAN }
-      streams.push({ url: playUrl, label: '百度网盘 · 原画', headers: playHeaders })
+      streams.push({ url: playUrl, kind: 'mp4', label: '百度网盘 · 原画', headers: playHeaders, notWebReady: true })
     }
   }
   if (auth.mode === 'cookie' && filePath) {
@@ -395,8 +395,10 @@ async function resolveFile(fsId, filePath, auth) {
       '&type=M3U8_AUTO_1080&app_id=250528&clienttype=0&channel=chunlei&web=1'
     streams.push({
       url: hlsUrl,
+      kind: 'hls',
       label: '百度网盘 · 在线转码',
       headers: { 'User-Agent': UA_WEB, Cookie: auth.value, Referer: 'https://pan.baidu.com/disk/main' },
+      notWebReady: true,
     })
   }
   if (!streams.length) throw new Error('unsupported: 百度网盘未返回可播放地址')
@@ -493,11 +495,12 @@ globalThis.plugin = {
       episodes: [{ id: encodeURIComponent(JSON.stringify(['file', target, title, path || ''])), title, order: 1, flag: line }],
     }
   },
-  async resolve(id) {
+  async resolve(id, req = {}) {
     const auth = authorized()
+    const target = (req && (req.episodeId || req.episode_id)) || id
     let parsed
     try {
-      parsed = JSON.parse(decodeURIComponent(id))
+      parsed = JSON.parse(decodeURIComponent(target))
     } catch (_) {
       throw new Error('not_found: 无效的百度网盘播放条目')
     }

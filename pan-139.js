@@ -2,7 +2,7 @@
  * @id pan-139
  * @name 中国移动云盘
  * @type pan
- * @version 1.1.0
+ * @version 1.1.1
  * @csp Pan139
  * @shareHosts yun.139.com,caiyun.139.com
  * @description 支持浏览器 Authorization / Cookie 登录浏览与播放个人移动云盘，同时免登录支持公开分享播放。
@@ -203,12 +203,25 @@ function configuredShares() {
 }
 
 async function readShare(method, request) {
-  const res = await rawPost(outlinkEndpoint + method, {
-    'Content-Type': 'application/json',
+  const auth = loadAuth()
+  const hdrs = {
+    'Content-Type': 'application/json; charset=UTF-8',
     Accept: 'application/json',
+    Origin: 'https://yun.139.com',
+    Referer: 'https://yun.139.com/shareweb/',
     'User-Agent': UA,
-  }, { ...request, commonAccountInfo: { account: '', accountType: 1 } })
-  if ([401, 403].includes(res.status)) throw new Error('unauthorized: 该移动云盘分享需要授权或提取码')
+  }
+  if (auth) {
+    if (auth.mode === 'authorization') hdrs.Authorization = auth.value
+    else if (auth.mode === 'cookie') hdrs.Cookie = auth.value
+  }
+  const account = (auth && auth.account) || ''
+  const reqBody = { ...request, commonAccountInfo: { account, accountType: 1 } }
+  if (reqBody.dlFromOutLinkReqV3 && account && !reqBody.dlFromOutLinkReqV3.account) {
+    reqBody.dlFromOutLinkReqV3 = { ...reqBody.dlFromOutLinkReqV3, account }
+  }
+  const res = await rawPost(outlinkEndpoint + method, hdrs, reqBody)
+  if ([401, 403].includes(res.status)) throw new Error('unauthorized: 该移动云盘分享需要登录或提取码')
   if ([404, 410].includes(res.status)) throw new Error('not_found: 公开分享已失效')
   if (res.status !== 200) throw new Error('network: 移动云盘分享接口返回 HTTP ' + res.status)
   let payload
@@ -218,7 +231,10 @@ async function readShare(method, request) {
     throw new Error('parse: 无法读取移动云盘分享响应')
   }
   const code = String(payload?.resultCode ?? '')
-  if (code !== '0') throw new Error('unsupported: 该分享不支持公开访问（resultCode=' + code + '）')
+  if (code === '200000401' || code === '99990001') {
+    throw new Error('unauthorized: 请先登录移动云盘账号以获取播放直链')
+  }
+  if (code !== '0') throw new Error('unsupported: 该分享暂不可访问（resultCode=' + code + '）')
   return payload.data || {}
 }
 
@@ -273,7 +289,7 @@ async function resolvePersonalFile(auth, contentId, fileName) {
     const u = v?.data?.downloadURL || v?.data?.redirectionUrl || v?.data?.url || ''
     if (typeof u === 'string' && /^https?:\/\//i.test(u) && !seen.has(u)) {
       seen.add(u)
-      streams.push({ url: u, label: '移动云盘 · 原画', headers })
+      streams.push({ url: u, kind: /\.m3u8(?:\?|$)/i.test(u) ? 'hls' : 'mp4', label: '移动云盘 · 原画', headers, notWebReady: true })
     }
   } catch (_) {}
   try {
@@ -285,7 +301,7 @@ async function resolvePersonalFile(auth, contentId, fileName) {
     const u = v?.data?.playUrl || v?.data?.url || v?.data?.mediaUrl || ''
     if (typeof u === 'string' && /^https?:\/\//i.test(u) && !seen.has(u)) {
       seen.add(u)
-      streams.push({ url: u, label: '移动云盘 · 转码流', headers })
+      streams.push({ url: u, kind: /\.m3u8(?:\?|$)/i.test(u) ? 'hls' : 'mp4', label: '移动云盘 · 转码流', headers, notWebReady: true })
     }
   } catch (_) {}
   if (!streams.length) throw new Error('unsupported: 移动云盘未返回可播放地址')
@@ -340,8 +356,16 @@ globalThis.plugin = {
       episodes: files.map((f, i) => ({ id: f.id, title: f.title, order: i + 1, flag: line })),
     }
   },
-  async resolveShare(_url, episodeId) {
-    return this.resolve(episodeId)
+  async resolveShare(url, reqOrId) {
+    const epId = typeof reqOrId === 'string'
+      ? reqOrId
+      : (reqOrId && typeof reqOrId === 'object' ? (reqOrId.episodeId || reqOrId.episode_id || reqOrId.id || '') : '')
+    if (epId) return this.resolve(epId)
+    const exp = await this.expandShare(url)
+    if (!exp || !exp.episodes || !exp.episodes.length) {
+      throw new Error('not_found: 分享中没有可播放的视频')
+    }
+    return this.resolve(exp.episodes[0].id)
   },
   async home() {
     const shelves = []
@@ -438,10 +462,11 @@ globalThis.plugin = {
       episodes: [{ id, title, order: 1, flag: line }],
     }
   },
-  async resolve(id) {
+  async resolve(id, req = {}) {
+    const target = (req && (req.episodeId || req.episode_id)) || id
     let parsed
     try {
-      parsed = JSON.parse(decodeURIComponent(id))
+      parsed = JSON.parse(decodeURIComponent(target))
     } catch (_) {
       throw new Error('not_found: 无效的移动云盘播放条目')
     }
@@ -454,7 +479,7 @@ globalThis.plugin = {
       if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) {
         throw new Error('unsupported: 该公开分享不支持直接播放')
       }
-      return [{ url, label: '移动云盘 · 公开分享' }]
+      return [{ url, kind: /\.m3u8(?:\?|$)/i.test(url) ? 'hls' : 'mp4', label: '移动云盘 · 公开分享', headers: { Referer: 'https://yun.139.com/', 'User-Agent': UA }, notWebReady: true }]
     }
     const auth = loadAuth()
     if (!auth) throw new Error('unauthorized: 请先登录移动云盘')

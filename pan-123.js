@@ -2,7 +2,7 @@
  * @id pan-123
  * @name 123 云盘
  * @type pan
- * @version 1.1.0
+ * @version 1.1.1
  * @csp Pan123
  * @shareHosts www.123pan.com,123pan.com,www.123pan.cn,123pan.cn,www.123684.com,123684.com
  * @description 支持 123 云盘账号密码登录与开放平台访问令牌，浏览、搜索并播放个人视频。
@@ -309,8 +309,10 @@ async function resolveItem(parsed, auth) {
     }
     return [{
       url: dl,
+      kind: /\.m3u8(?:\?|$)/i.test(dl) ? 'hls' : 'mp4',
       label: '123 云盘 · 原画',
       headers: { Referer: webHost + '/', Origin: webHost, 'User-Agent': UA_WEB },
+      notWebReady: true,
     }]
   }
   const data = await openRequest('/api/v1/file/download_info?fileId=' + encodeURIComponent(fileId), auth.token)
@@ -318,7 +320,7 @@ async function resolveItem(parsed, auth) {
   if (typeof dl !== 'string' || !/^https?:\/\//i.test(dl)) {
     throw new Error('unsupported: 123 开放平台未返回下载地址')
   }
-  return [{ url: dl, label: '123 云盘 · 开放平台原画' }]
+  return [{ url: dl, kind: /\.m3u8(?:\?|$)/i.test(dl) ? 'hls' : 'mp4', label: '123 云盘 · 开放平台原画', notWebReady: true }]
 }
 
 globalThis.plugin = {
@@ -407,11 +409,12 @@ globalThis.plugin = {
       episodes: [{ id, title, order: 1, flag: line }],
     }
   },
-  async resolve(id) {
+  async resolve(id, req = {}) {
     const auth = authorized()
+    const target = (req && (req.episodeId || req.episode_id)) || id
     let parsed
     try {
-      parsed = JSON.parse(decodeURIComponent(id))
+      parsed = JSON.parse(decodeURIComponent(target))
     } catch (_) {
       throw new Error('not_found: 无效的 123 云盘条目')
     }

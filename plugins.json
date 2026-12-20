@@ -24,7 +24,7 @@
       "id": "pan-quark",
       "name": "夸克网盘",
       "path": "pan-quark.js",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "type": "pan",
       "description": "支持夸克 App 扫码登录与 Cookie 登录，浏览、搜索并播放个人网盘与分享视频。",
       "csp": [
@@ -36,7 +36,7 @@
       "id": "pan-uc",
       "name": "UC 网盘",
       "path": "pan-uc.js",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "type": "pan",
       "description": "支持 UC 网盘 App 扫码登录与 Cookie 登录，浏览、搜索并播放个人网盘与分享视频。",
       "csp": [
@@ -48,7 +48,7 @@
       "id": "pan-baidu",
       "name": "百度网盘",
       "path": "pan-baidu.js",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "type": "pan",
       "description": "支持百度网盘 App 扫码登录、Cookie 登录与开放平台 OAuth 令牌，浏览、搜索并播放个人视频。",
       "csp": [
@@ -60,7 +60,7 @@
       "id": "pan-123",
       "name": "123 云盘",
       "path": "pan-123.js",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "type": "pan",
       "description": "支持 123 云盘账号密码登录与开放平台访问令牌，浏览、搜索并播放个人视频。",
       "csp": [
@@ -72,7 +72,7 @@
       "id": "pan-guangya",
       "name": "光鸭云盘",
       "path": "pan-guangya.js",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "type": "pan",
       "description": "支持光鸭云盘零配置设备码扫码登录与访问令牌登录，浏览、搜索并播放个人视频。",
       "csp": [
@@ -84,11 +84,122 @@
       "id": "pan-139",
       "name": "中国移动云盘",
       "path": "pan-139.js",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "type": "pan",
       "description": "支持浏览器 Authorization / Cookie 登录浏览与播放个人移动云盘，同时免登录支持公开分享播放。",
       "csp": [
         "Pan139"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "csp-pan-web-share",
+      "name": "网盘影视分享站（PanWebShare / Wogg / 花卷）",
+      "path": "csp-pan-web-share.js",
+      "version": "1.0.0",
+      "type": "vod",
+      "description": "适配 TVBox 订阅中的网盘影视分享类站点，解析网盘分享链接并交给已安装的网盘插件展开与播放。",
+      "csp": [
+        "PanWebShare",
+        "Wogg",
+        "HJZhenCai"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "csp-pan-share",
+      "name": "网盘资源库（PanShare）",
+      "path": "csp-pan-share.js",
+      "version": "1.0.0",
+      "type": "vod",
+      "description": "适配 TVBox 订阅中的 csp_PanShare（share.json 网盘分享库），自动联动网盘插件播放。",
+      "csp": [
+        "PanShare"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "csp-bili",
+      "name": "哔哩哔哩视频（Bili / BiliYS）",
+      "path": "csp-bili.js",
+      "version": "1.0.0",
+      "type": "vod",
+      "description": "适配 TVBox 订阅中的 csp_Bili 与 csp_BiliYS，支持专题目录、公开检索、分 P 详情与直链播放。",
+      "csp": [
+        "Bili",
+        "BiliYS"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "csp-4k-zhinan",
+      "name": "4K 指南网盘站（4KZhinan）",
+      "path": "csp-4k-zhinan.js",
+      "version": "1.0.0",
+      "type": "vod",
+      "description": "适配 TVBox 订阅中的 csp_4KZhinan，解析详情中的网盘分享链接并交由网盘插件播放。",
+      "csp": [
+        "4KZhinan"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "csp-qingting-fm",
+      "name": "蜻蜓 FM 电台（QingtingFM）",
+      "path": "csp-qingting-fm.js",
+      "version": "1.0.0",
+      "type": "vod",
+      "description": "适配 TVBox 订阅中的 csp_QingtingFM，提供电台分类、搜索与实时音频流播放。",
+      "csp": [
+        "QingtingFM"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "csp-jpys",
+      "name": "金牌影视（Jpys）",
+      "path": "csp-jpys.js",
+      "version": "1.0.0",
+      "type": "vod",
+      "description": "适配 TVBox 订阅中的 csp_Jpys，支持多域名探活与签名接口检索、详情及直链播放。",
+      "csp": [
+        "Jpys"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "csp-ting-bokan",
+      "name": "博看听书（TingBokan）",
+      "path": "csp-ting-bokan.js",
+      "version": "1.0.0",
+      "type": "vod",
+      "description": "适配 TVBox 订阅中的 csp_TingBokan，提供 18 个有声书分类、搜索与直链音频播放。",
+      "csp": [
+        "TingBokan"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "csp-yidong-4k",
+      "name": "移动 4K 免扫（Yidong4K）",
+      "path": "csp-yidong-4k.js",
+      "version": "1.0.0",
+      "type": "vod",
+      "description": "适配 TVBox 订阅中的 csp_Yidong4K，自动联动中国移动云盘插件免登录展开播放。",
+      "csp": [
+        "Yidong4K"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "csp-djuu",
+      "name": "DJ 呦呦音乐（Djuu）",
+      "path": "csp-djuu.js",
+      "version": "1.0.0",
+      "type": "vod",
+      "description": "适配 TVBox 订阅中的 csp_Djuu，提供 DJ 舞曲分类、搜索与音频直链播放。",
+      "csp": [
+        "Djuu"
       ],
       "login_required": false
     }

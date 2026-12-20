@@ -3,7 +3,94 @@
     {
       "id": "pan-links",
       "name": "我的网盘分享",
-      "path": "pan-links.js"
+      "path": "pan-links.js",
+      "version": "1.1.1",
+      "type": "pan",
+      "description": "搜索自填的公开分享，播放前验证媒体；不处理账号、提取码或私有接口。",
+      "csp": [],
+      "login_required": false
+    },
+    {
+      "id": "alist-drive",
+      "name": "AList 挂载网盘",
+      "path": "alist-drive.js",
+      "version": "1.0.0",
+      "type": "pan",
+      "description": "连接用户自建的 AList / OpenList 实例浏览、搜索并播放挂载的网盘视频。",
+      "csp": [],
+      "login_required": false
+    },
+    {
+      "id": "pan-quark",
+      "name": "夸克网盘",
+      "path": "pan-quark.js",
+      "version": "1.1.0",
+      "type": "pan",
+      "description": "支持夸克 App 扫码登录与 Cookie 登录，浏览、搜索并播放个人网盘与分享视频。",
+      "csp": [
+        "PanQuark"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "pan-uc",
+      "name": "UC 网盘",
+      "path": "pan-uc.js",
+      "version": "1.1.0",
+      "type": "pan",
+      "description": "支持 UC 网盘 App 扫码登录与 Cookie 登录，浏览、搜索并播放个人网盘与分享视频。",
+      "csp": [
+        "PanUC"
+      ],
+      "login_required": false
+    },
+    {
+      "id": "pan-baidu",
+      "name": "百度网盘",
+      "path": "pan-baidu.js",
+      "version": "1.1.0",
+      "type": "pan",
+      "description": "支持百度网盘 App 扫码登录、Cookie 登录与开放平台 OAuth 令牌，浏览、搜索并播放个人视频。",
+      "csp": [
+        "PanBaidu"
+      ],
+      "login_required": true
+    },
+    {
+      "id": "pan-123",
+      "name": "123 云盘",
+      "path": "pan-123.js",
+      "version": "1.1.0",
+      "type": "pan",
+      "description": "支持 123 云盘账号密码登录与开放平台访问令牌，浏览、搜索并播放个人视频。",
+      "csp": [
+        "Pan123"
+      ],
+      "login_required": true
+    },
+    {
+      "id": "pan-guangya",
+      "name": "光鸭云盘",
+      "path": "pan-guangya.js",
+      "version": "1.1.0",
+      "type": "pan",
+      "description": "支持光鸭云盘零配置设备码扫码登录与访问令牌登录，浏览、搜索并播放个人视频。",
+      "csp": [
+        "PanGuangya"
+      ],
+      "login_required": true
+    },
+    {
+      "id": "pan-139",
+      "name": "中国移动云盘",
+      "path": "pan-139.js",
+      "version": "1.1.0",
+      "type": "pan",
+      "description": "支持浏览器 Authorization / Cookie 登录浏览与播放个人移动云盘，同时免登录支持公开分享播放。",
+      "csp": [
+        "Pan139"
+      ],
+      "login_required": false
     }
   ]
 }
